@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🛍️ Shopping Phrases Game</title>
+
+<style>
+body{
+  font-family:"Arial Rounded MT Bold","Helvetica","Arial",sans-serif;
+  margin:40px;
+}
+
+h1{
+  font-size:32px;
+  text-align:center;
+  margin-bottom:30px;
+}
+
+.container{
+  display:flex;
+  gap:40px;
+}
+
+.left{ width:65%; }
+.right{
+  width:35%;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+
+.item{ margin-bottom:30px; }
+
+.head{
+  font-size:18px;
+  color:#555;
+  margin-bottom:6px;
+}
+
+.en{
+  font-size:26px;
+  font-weight:600;
+  line-height:1.6;
+}
+
+.blank{
+  display:inline-block;
+  min-width:200px;
+  padding:10px 16px;
+  background:#f3f3f3;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.blank.active{
+  outline:3px solid #4CAF50;
+}
+
+.word{
+  width:200px;
+  padding:14px 10px;
+  font-size:18px;
+  font-weight:600;
+  border-radius:14px;
+  border:2px solid #333;
+  background:#fff;
+  cursor:pointer;
+  text-align:center;
+}
+
+.result{
+  font-size:20px;
+  margin-top:6px;
+}
+
+.ok{ color:green; }
+.ng{ color:red; }
+
+button.sound{
+  font-size:18px;
+  margin-left:10px;
+  cursor:pointer;
+}
+
+.controls{
+  margin-top:30px;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+
+<body>
+
+<h1>🛍️ Shopping Phrases Game</h1>
+
+<div class="container">
+
+<div class="left">
+
+<div class="item" data-answer="may i">
+  <div class="head">① 何かお探しですか。</div>
+  <div class="en">
+    ( <span class="blank"></span> ) help you?
+    <button class="sound" onclick="speak('May I help you?')">🔊</button>
+    <div class="result"></div>
+  </div>
+</div>
+
+<div class="item" data-answer="looking for">
+  <div class="head">② 青のジャケットを探しています。</div>
+  <div class="en">
+    I’m ( <span class="blank"></span> ) a blue jacket.
+    <button class="sound" onclick="speak('I am looking for a blue jacket.')">🔊</button>
+    <div class="result"></div>
+  </div>
+</div>
+
+<div class="item" data-answer="how about">
+  <div class="head">③ こちらはいかがですか。</div>
+  <div class="en">
+    ( <span class="blank"></span> ) this one?
+    <button class="sound" onclick="speak('How about this one?')">🔊</button>
+    <div class="result"></div>
+  </div>
+</div>
+
+<div class="item" data-answer="take it">
+  <div class="head">④ それを買います。</div>
+  <div class="en">
+    I’ll ( <span class="blank"></span> ).
+    <button class="sound" onclick="speak('I will take it.')">🔊</button>
+    <div class="result"></div>
+  </div>
+</div>
+
+<!-- ⑤ -->
+<div class="item" data-answer="try,on">
+  <div class="head">⑤ これを試着してもいいですか。</div>
+  <div class="en">
+    May I (<span class="blank" data-slot="0"></span>) this (<span class="blank" data-slot="1"></span>)?
+    <button class="sound" onclick="speak('May I try this on?')">🔊</button>
+    <div class="result"></div>
+  </div>
+</div>
+<div class="item" data-answer="what size">
+  <div class="head">⑥ どのサイズにしますか。</div>
+  <div class="en">
+    ( <span class="blank"></span> ) do you want?
+    <button class="sound" onclick="speak('What size do you want?')">🔊</button>
+    <div class="result"></div>
+  </div>
+</div>
+
+</div>
+
+<div class="right" id="choices"></div>
+
+</div>
+
+<div class="controls">
+  <button onclick="check()">✔ 丸つけ</button>
+  <button onclick="shuffle()">🔄 シャッフル</button>
+</div>
+
+<script>
+let currentBlank = null;
+
+const words = [
+  "May I",
+  "looking for",
+  "how about",
+  "take it",
+  "try",
+  "on",
+  "what size"
+];
+
+function setup(){
+  const area = document.getElementById("choices");
+  area.innerHTML = "";
+  words.sort(() => Math.random() - 0.5).forEach(w => {
+    const d = document.createElement("div");
+    d.className = "word";
+    d.textContent = w;
+    d.onclick = () => fill(w);
+    area.appendChild(d);
+  });
+}
+
+document.querySelectorAll(".blank").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll(".blank").forEach(x => x.classList.remove("active"));
+    currentBlank = b;
+    b.classList.add("active");
+  };
+});
+
+function fill(word){
+  if(!currentBlank) return;
+
+  const en = currentBlank.closest(".en");
+  const before = en.textContent.split("(")[0].trim();
+  const isStart = before === "" || /[.!?]\s*$/.test(before);
+
+  let show = word;
+
+  // 文頭だけ大文字（May I 以外）
+  if(isStart && word !== "May I"){
+    show = show.charAt(0).toUpperCase() + show.slice(1);
+  }
+
+  currentBlank.textContent = show;
+  currentBlank.classList.remove("active");
+  currentBlank = null;
+}
+
+function check(){
+  document.querySelectorAll(".item").forEach(i => {
+    const ans = i.dataset.answer;
+    const blanks = i.querySelectorAll(".blank");
+    const r = i.querySelector(".result");
+
+    const user = [...blanks].map(b => b.textContent.toLowerCase()).join(",");
+
+    if(user === ans){
+      r.innerHTML = "<span class='ok'>○</span>";
+    }else{
+      r.innerHTML = "<span class='ng'>× 正: " + ans + "</span>";
+    }
+  });
+}
+
+function shuffle(){
+  document.querySelectorAll(".blank").forEach(b => b.textContent = "");
+  document.querySelectorAll(".result").forEach(r => r.textContent = "");
+  setup();
+}
+
+/* 🔊 Google US 女性 */
+function speak(text) {
+  const synth = window.speechSynthesis;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "en-US";
+  utter.rate = 0.9;
+  utter.pitch = 1.1;
+
+  const voices = synth.getVoices();
+  utter.voice =
+    voices.find(v => v.lang==="en-US" && v.name.includes("Google") && v.name.toLowerCase().includes("female"))
+    || voices.find(v => v.lang==="en-US" && v.name.includes("Google"))
+    || voices.find(v => v.lang==="en-US");
+
+  synth.cancel();
+  synth.speak(utter);
+}
+
+/* ←★ これが超重要 ★→ */
+window.onload = setup;
+</script>
+
+</body>
+</html>

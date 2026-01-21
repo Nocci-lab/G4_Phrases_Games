@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🧭 Asking for Direction Game</title>
+
+<style>
+body{
+  font-family:"Arial Rounded MT Bold","Helvetica","Arial",sans-serif;
+  margin:40px;
+}
+
+h1{
+  font-size:32px;
+  text-align:center;
+  margin-bottom:30px;
+}
+
+.container{
+  display:flex;
+  gap:40px;
+}
+
+.left{
+  width:65%;
+}
+
+.right{
+  width:35%;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+
+.item{
+  margin-bottom:30px;
+}
+
+.head{
+  font-size:18px;
+  color:#555;
+  margin-bottom:6px;
+}
+
+.en{
+  font-size:26px;
+  font-weight:600;
+  line-height:1.6;
+}
+
+.blank{
+  display:inline-block;
+  min-width:200px;
+  padding:10px 16px;
+  background:#f3f3f3;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.blank.active{
+  outline:3px solid #4CAF50;
+}
+
+.word{
+  width:200px;
+  padding:14px 10px;
+  font-size:18px;
+  font-weight:600;
+  border-radius:14px;
+  border:2px solid #333;
+  background:#fff;
+  cursor:pointer;
+  text-align:center;
+}
+
+.result{
+  font-size:20px;
+  margin-top:6px;
+}
+
+.ok{color:green;}
+.ng{color:red;}
+
+button.sound{
+  font-size:18px;
+  margin-left:10px;
+  cursor:pointer;
+}
+
+.controls{
+  margin-top:30px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧭 Direction Phrase Game</h1>
+
+<div class="container">
+
+<div class="left">
+
+<div class="item" data-answer="excuse me">
+  <div class="head">① すみません。郵便局はどこですか。</div>
+  <div class="en">
+    ( <span class="blank"></span> ). Where is the post office?
+    <button class="sound" onclick="speak('Excuse me. Where is the post office?')">🔊</button>
+    <div class="result"></div>
+  </div>
+</div>
+
+<div class="item" data-answer="go straight">
+  <div class="head">② まっすぐ行くと、右手に見えます。</div>
+  <div class="en">
+    ( <span class="blank"></span> ) and you’ll see it on your right.
+    <button class="sound" onclick="speak('Go straight and you will see it on your right.')">🔊</button>
+    <div class="result"></div>
+  </div>
+</div>
+
+<div class="item" data-answer="near here">
+  <div class="head">③ この近くに図書館はありますか。</div>
+  <div class="en">
+    Is there a library ( <span class="blank"></span> )?
+    <button class="sound" onclick="speak('Is there a library near here?')">🔊</button>
+    <div class="result"></div>
+  </div>
+</div>
+
+<div class="item" data-answer="over there">
+  <div class="head">④ はい、向こうにあります。</div>
+  <div class="en">
+    Yes, it’s ( <span class="blank"></span> ).
+    <button class="sound" onclick="speak('Yes, it is over there.')">🔊</button>
+    <div class="result"></div>
+  </div>
+</div>
+
+<div class="item" data-answer="get to">
+  <div class="head">⑤ 駅へはどうやって行けますか。</div>
+  <div class="en">
+    How can I ( <span class="blank"></span> ) the station?
+    <button class="sound" onclick="speak('How can I get to the station?')">🔊</button>
+    <div class="result"></div>
+  </div>
+</div>
+
+<div class="item" data-answer="turn left">
+  <div class="head">⑥ 2番目の角を左に曲がってください。</div>
+  <div class="en">
+    ( <span class="blank"></span> ) at the second corner.
+    <button class="sound" onclick="speak('Turn left at the second corner.')">🔊</button>
+    <div class="result"></div>
+  </div>
+</div>
+
+<div class="item" data-answer="the way">
+  <div class="head">⑦ 銀行への道を教えてください。</div>
+  <div class="en">
+    Could you tell me ( <span class="blank"></span> ) to the bank?
+    <button class="sound" onclick="speak('Could you tell me the way to the bank?')">🔊</button>
+    <div class="result"></div>
+  </div>
+</div>
+
+<div class="item" data-answer="next to">
+  <div class="head">⑧ あの茶色のビルのとなりにあります。</div>
+  <div class="en">
+    It’s ( <span class="blank"></span> ) that brown building.
+    <button class="sound" onclick="speak('It is next to that brown building.')">🔊</button>
+    <div class="result"></div>
+  </div>
+</div>
+
+</div>
+
+<div class="right" id="choices"></div>
+
+</div>
+
+<div class="controls">
+  <button onclick="check()">✔ 丸つけ</button>
+  <button onclick="shuffle()">🔄 シャッフル</button>
+</div>
+
+<script>
+let currentBlank=null;
+
+const words=[
+ "excuse me","go straight","near here","over there",
+ "get to","turn left","the way","next to"
+];
+
+function setup(){
+ const area=document.getElementById("choices");
+ area.innerHTML="";
+ words.sort(()=>Math.random()-0.5).forEach(w=>{
+   const b=document.createElement("div");
+   b.className="word";
+   b.textContent=w;
+   b.onclick=()=>fill(w);
+   area.appendChild(b);
+ });
+}
+
+document.querySelectorAll(".blank").forEach(b=>{
+ b.onclick=()=>{
+   document.querySelectorAll(".blank").forEach(x=>x.classList.remove("active"));
+   currentBlank=b;
+   b.classList.add("active");
+ };
+});
+
+function fill(word){
+ if(!currentBlank)return;
+
+ const en=currentBlank.closest(".en");
+ const before=en.textContent.split("(")[0].trim();
+ const isStart= before==="" || /[.!?]\s*$/.test(before);
+
+ let show=word.toLowerCase();
+ if(isStart) show=show.charAt(0).toUpperCase()+show.slice(1);
+
+ currentBlank.textContent=show;
+ currentBlank.classList.remove("active");
+ currentBlank=null;
+}
+
+function check(){
+ document.querySelectorAll(".item").forEach(i=>{
+   const ans=i.dataset.answer;
+   const b=i.querySelector(".blank");
+   const r=i.querySelector(".result");
+   if(b.textContent.toLowerCase()===ans){
+     r.innerHTML="<span class='ok'>○</span>";
+   }else{
+     r.innerHTML="<span class='ng'>× 正: "+ans+"</span>";
+   }
+ });
+}
+
+function shuffle(){
+ document.querySelectorAll(".blank").forEach(b=>b.textContent="");
+ document.querySelectorAll(".result").forEach(r=>r.textContent="");
+ setup();
+}
+
+/* 🔊 Google US 女性 */
+function speak(text) {
+  const synth = window.speechSynthesis;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "en-US";
+  utter.rate = 0.9;
+  utter.pitch = 1.1;
+
+  const voices = synth.getVoices();
+  utter.voice =
+    voices.find(v => v.lang==="en-US" && v.name.includes("Google") && v.name.toLowerCase().includes("female"))
+    || voices.find(v => v.lang==="en-US" && v.name.includes("Google"))
+    || voices.find(v => v.lang==="en-US");
+
+  synth.cancel();
+  synth.speak(utter);
+}
+
+setup();
+</script>
+
+</body>
+</html>
